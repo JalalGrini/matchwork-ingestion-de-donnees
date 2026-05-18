@@ -2,7 +2,7 @@
 
 Bienvenue dans le dépôt officiel de **Job Intelligent - MatchWork**, une plateforme d'ingestion de données à haute performance et de recommandation d'offres d'emploi en temps réel, basée sur une architecture de Lakehouse moderne et le paradigme décisionnel du Schéma en Étoile.
 
-Ce projet orchestre un pipeline d'ingestion Medallion (Silver, Gold), classifie proprement les compétences et les langues, et offre un portail web moderne (FastAPI + React/TSX) permettant aux candidats de s'authentifier, de compléter leur profil et d'obtenir instantanément des recommandations de postes hautement personnalisées basées sur la **similarité cosinus**.
+Ce projet orchestre un pipeline d'ingestion Medallion (Bronze, Silver, Gold), classifie proprement les compétences et les langues, et offre un portail web moderne (FastAPI + React/TSX) permettant aux candidats de s'authentifier, de compléter leur profil et d'obtenir instantanément des recommandations de postes hautement personnalisées basées sur la **similarité cosinus**.
 
 ---
 
@@ -13,8 +13,8 @@ Voici l'arborescence propre du projet final :
 ```text
 Job Intelligent - MatchWork/
 ├── dags/                       # Orchestration Apache Airflow
-│   └── job_scraper_dag.py      # DAG programmant et enchaînant le silver et gold ETL
-├── data_lake/                  # Stockage historique raffiné des données
+│   └── job_scraper_dag.py      # DAG programmant et enchaînant le scraper, le silver et gold ETL
+├── data_lake/                  # Stockage historique brut des fichiers de scraping
 ├── scripts/                    # Scripts utilitaires d'analyse de données
 ├── webapp/                     # Répertoire Principal de l'Application Web
 │   ├── schema_webapp.sql       # Script de DDL SQL de la WebApp (Users, Recs, Vues Power BI)
@@ -30,6 +30,8 @@ Job Intelligent - MatchWork/
 │       │   ├── layout/         # Barre de navigation responsive et dynamique
 │       │   └── pages/          # Écrans (Dashboard, Jobs, Recommendations, SavedJobs)
 │       └── package.json        # Dépendances et scripts NPM
+├── scrap_final.py              # Script principal de scraping (Indeed, Anapec, LinkedIn)
+├── scrap_final_filtered.py     # Variante filtrée sémantiquement (IT/IA/Data)
 ├── silver_layer.py             # Couche Silver : nettoyage et extraction NLP des skills (spaCy)
 ├── gold_layer.py               # Couche Gold : Transformation et chargement en schéma Étoile
 ├── schema_gold.sql             # Script DDL SQL de la base Data Warehouse
@@ -43,13 +45,16 @@ Job Intelligent - MatchWork/
 
 ## 🏗️ Architecture du Pipeline de Données (ETL Medallion)
 
-1. **Couche Silver (Raffinage & spaCy NLP)** :
+1. **Couche Bronze (Raw Data Layer)** :
+   * Les données issues du scraping multi-portail (`scrap_final_filtered.py`) sont préservées intactes dans la structure chronologique de `data_lake/` sous forme de fichiers bruts.
+
+2. **Couche Silver (Raffinage & spaCy NLP)** :
    * Le script `silver_layer.py` nettoie et valide la donnée, standardise les salaires, normalise les dates, et extrait dynamiquement les compétences et langues à l'aide de modèles linguistiques NLP **spaCy**.
 
-2. **Couche Gold (Data Warehouse en Étoile)** :
+3. **Couche Gold (Data Warehouse en Étoile)** :
    * `gold_layer.py` charge les dimensions (`dim_jobs`, `dim_company`, `dim_location`, `dim_source`) et la table de faits centrale (`fact_job_postings`) dans PostgreSQL, implémentant des mécanismes de **SCD Type 2** (Slowly Changing Dimensions) pour le suivi d'historique.
 
-3. **Classification Propre (IT/AI Skills vs Langues)** :
+4. **Classification Propre (IT/AI Skills vs Langues)** :
    * Le script `categorize_skills.py` assure la classification stricte dans la dimension `dim_skill` :
      * **IT/AI** : Compétences technologiques (*Python, SQL, React, Docker, spaCy, etc.*) ➔ Colorées en **bleu** dans l'application.
      * **Language** : Langues humaines (*Anglais, Allemand, Arabe, Français, etc.*) ➔ Colorées en **violet** dans l'application, et dotées de leur propre boîtier de filtre.
