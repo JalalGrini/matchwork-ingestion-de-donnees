@@ -1,0 +1,151 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: hsl(0, 0%, 98%);
+    --foreground: hsl(222, 47%, 11%);
+    --card: hsl(0, 0%, 100%);
+    --card-foreground: hsl(222, 47%, 11%);
+    --muted: hsl(210, 40%, 96%);
+    --muted-foreground: hsl(215, 20%, 45%);
+    --skeleton: hsl(0, 0%, 90%);
+    --border: hsl(220, 13%, 88%);
+    --btn-border: hsl(220, 13%, 84%);
+    --input: hsl(220, 13%, 88%);
+    --primary: hsl(221, 83%, 53%);
+    --primary-foreground: hsl(210, 40%, 98%);
+    --secondary: hsl(210, 40%, 94%);
+    --secondary-foreground: hsl(222, 47%, 11%);
+    --accent: hsl(210, 40%, 94%);
+    --accent-foreground: hsl(222, 47%, 11%);
+    --destructive: hsl(0, 84%, 60%);
+    --destructive-foreground: hsl(210, 40%, 98%);
+    --ring: hsl(221, 83%, 53%);
+    --radius: 0.75rem;
+    --sidebar: hsl(0, 0%, 100%);
+    --success: hsl(142, 71%, 45%);
+  }
+
+  .dark {
+    --background: hsl(222, 47%, 5%);
+    --foreground: hsl(210, 40%, 98%);
+    --card: hsl(222, 47%, 8%);
+    --card-foreground: hsl(210, 40%, 98%);
+    --muted: hsl(217, 33%, 14%);
+    --muted-foreground: hsl(215, 20%, 60%);
+    --skeleton: hsl(218, 36%, 16%);
+    --border: hsl(217, 32%, 20%);
+    --btn-border: hsl(217, 32%, 22%);
+    --input: hsl(217, 33%, 14%);
+    --primary: hsl(217, 91%, 60%);
+    --primary-foreground: hsl(222, 47%, 11%);
+    --secondary: hsl(217, 33%, 14%);
+    --secondary-foreground: hsl(210, 40%, 98%);
+    --accent: hsl(217, 33%, 18%);
+    --accent-foreground: hsl(210, 40%, 98%);
+    --destructive: hsl(0, 63%, 31%);
+    --destructive-foreground: hsl(210, 40%, 98%);
+    --ring: hsl(224, 76%, 48%);
+    --radius: 0.75rem;
+    --sidebar: hsl(222, 47%, 7%);
+    --success: hsl(142, 71%, 45%);
+  }
+
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Inter", system-ui, sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground));
+  }
+}
+
+@layer components {
+  .g-button {
+    @apply rounded-[var(--radius)] border;
+    border-color: var(--btn-border);
+  }
+
+  .card-glass {
+    background: color-mix(in oklch, var(--card) 85%, transparent);
+    backdrop-filter: blur(12px);
+    border: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
+  }
+
+  .neon-glow-blue {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.15), 0 0 40px rgba(59, 130, 246, 0.05);
+  }
+
+  .gradient-text {
+    @apply text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-indigo-500;
+  }
+
+  .stat-card {
+    @apply rounded-2xl p-5 border transition-all duration-300 hover:shadow-lg;
+    background: var(--card);
+  }
+  
+  .stat-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .job-pill {
+    @apply text-xs font-medium px-2.5 py-1 rounded-full;
+  }
+
+  /* Smooth page transitions */
+  .page-enter {
+    animation: pageEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes pageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Shimmer loading animation */
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      var(--skeleton) 0%,
+      color-mix(in oklch, var(--skeleton) 50%, white) 50%,
+      var(--skeleton) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+}

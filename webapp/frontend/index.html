@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MatchWork — Intelligent Job Recommendation Platform powered by Moroccan job market data">
+  <title>MatchWork — Job Recommendations</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ═══════════════ AUTH VIEW ═══════════════ -->
+  <div id="auth-view" class="auth-container">
+    <div class="auth-box">
+      <div class="auth-logo">
+        <h1>🎯 HireSense AI</h1>
+        <p>Trouvez les offres qui matchent vos compétences</p>
+      </div>
+
+      <!-- Login Form -->
+      <div id="login-form" class="glass-card">
+        <form class="auth-form" onsubmit="return App.login(event)">
+          <h2 style="font-size:1.2rem;font-weight:700">Connexion</h2>
+          <div class="form-group">
+            <label for="login-email">Email</label>
+            <input type="email" id="login-email" class="form-input" placeholder="votre@email.com" required>
+          </div>
+          <div class="form-group">
+            <label for="login-password">Mot de passe</label>
+            <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+          </div>
+          <button type="submit" id="login-btn" class="btn btn-primary w-full">Se connecter</button>
+        </form>
+        <div class="auth-footer">
+          Pas encore de compte? <a href="#" onclick="App.showSignup()">Créer un compte</a>
+        </div>
+      </div>
+
+      <!-- Signup Form -->
+      <div id="signup-form" class="glass-card hidden">
+        <form class="auth-form" onsubmit="return App.signup(event)">
+          <h2 style="font-size:1.2rem;font-weight:700">Créer un compte</h2>
+          <div class="form-group">
+            <label for="signup-name">Nom complet</label>
+            <input type="text" id="signup-name" class="form-input" placeholder="Jalal Grini" required minlength="2">
+          </div>
+          <div class="form-group">
+            <label for="signup-email">Email</label>
+            <input type="email" id="signup-email" class="form-input" placeholder="votre@email.com" required>
+          </div>
+          <div class="form-group">
+            <label for="signup-phone">Téléphone</label>
+            <input type="tel" id="signup-phone" class="form-input" placeholder="+212 6XX XXX XXX">
+          </div>
+          <div class="form-group">
+            <label for="signup-password">Mot de passe</label>
+            <input type="password" id="signup-password" class="form-input" placeholder="Min. 6 caractères" required minlength="6">
+          </div>
+          <button type="submit" id="signup-btn" class="btn btn-primary w-full">Créer mon compte</button>
+        </form>
+        <div class="auth-footer">
+          Déjà inscrit? <a href="#" onclick="App.showLogin()">Se connecter</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ DASHBOARD VIEW ═══════════════ -->
+  <div id="dashboard-view" class="app-layout hidden">
+    <!-- Mobile Toggle -->
+    <button class="btn-icon mobile-toggle" onclick="App.toggleSidebar()">☰</button>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-logo">
+        <h2>🎯 MatchWork</h2>
+        <span>AI Platform</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-page="dashboard" onclick="App.navigate('dashboard')">
+          <span class="nav-icon">📊</span> Tableau de bord
+        </button>
+        <button class="nav-item" data-page="recommendations" onclick="App.navigate('recommendations')">
+          <span class="nav-icon">🎯</span> Recommandations
+        </button>
+        <button class="nav-item" data-page="saved" onclick="App.navigate('saved')">
+          <span class="nav-icon">💾</span> Emplois sauvés
+        </button>
+        <button class="nav-item" data-page="profile" onclick="App.navigate('profile')">
+          <span class="nav-icon">👤</span> Mon Profil
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div id="user-avatar" class="user-avatar">JG</div>
+          <div class="user-info">
+            <div id="user-name" class="name">Utilisateur</div>
+            <div id="user-email" class="email">email@example.com</div>
+          </div>
+        </div>
+        <button class="nav-item" onclick="App.logout()" style="margin-top:8px;color:var(--danger)">
+          <span class="nav-icon">🚪</span> Déconnexion
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+      <!-- ── Dashboard Page ── -->
+      <div id="page-dashboard" class="page">
+        <div class="page-header">
+          <h1>Tableau de bord</h1>
+          <p>Vue d'ensemble de votre recherche d'emploi</p>
+        </div>
+
+        <div id="stats-grid" class="stats-grid">
+          <div class="glass-card stat-card">
+            <div class="stat-icon">💼</div>
+            <div id="stat-total-jobs" class="stat-value">—</div>
+            <div class="stat-label">Offres actives</div>
+          </div>
+          <div class="glass-card stat-card">
+            <div class="stat-icon">⚡</div>
+            <div id="stat-user-skills" class="stat-value">—</div>
+            <div class="stat-label">Mes compétences</div>
+          </div>
+          <div class="glass-card stat-card">
+            <div class="stat-icon">🎯</div>
+            <div id="stat-recommendations" class="stat-value">—</div>
+            <div class="stat-label">Recommandations</div>
+          </div>
+          <div class="glass-card stat-card">
+            <div class="stat-icon">💾</div>
+            <div id="stat-saved" class="stat-value">—</div>
+            <div class="stat-label">Emplois sauvés</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <div class="glass-card">
+            <h3 style="margin-bottom:16px;font-size:1rem">🏙️ Top Villes</h3>
+            <div id="top-cities" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+          <div class="glass-card">
+            <h3 style="margin-bottom:16px;font-size:1rem">🔥 Compétences les + demandées</h3>
+            <div id="top-skills-demand" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Recommendations Page ── -->
+      <div id="page-recommendations" class="page hidden">
+        <div class="page-header">
+          <h1>🎯 Recommandations</h1>
+          <p>Offres d'emploi qui correspondent à votre profil</p>
+        </div>
+        <div class="section-header">
+          <div id="rec-summary" style="font-size:0.85rem;color:var(--text-secondary)"></div>
+          <button class="btn btn-primary btn-sm" onclick="App.loadRecommendations()">🔄 Actualiser</button>
+        </div>
+        <div id="recommendations-container" class="jobs-grid"></div>
+      </div>
+
+      <!-- ── Saved Jobs Page ── -->
+      <div id="page-saved" class="page hidden">
+        <div class="page-header">
+          <h1>💾 Emplois sauvegardés</h1>
+          <p>Les offres que vous avez mises de côté</p>
+        </div>
+        <div id="saved-container" class="jobs-grid"></div>
+      </div>
+
+      <!-- ── Profile Page ── -->
+      <div id="page-profile" class="page hidden">
+        <div class="page-header">
+          <h1>👤 Mon Profil</h1>
+          <p>Configurez votre profil pour de meilleures recommandations</p>
+        </div>
+
+        <form class="glass-card" onsubmit="return App.saveProfile(event)" style="max-width:800px">
+          <div class="profile-grid">
+            <div class="form-group">
+              <label for="prof-name">Nom complet</label>
+              <input type="text" id="prof-name" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label for="prof-phone">Téléphone</label>
+              <input type="tel" id="prof-phone" class="form-input">
+            </div>
+            <div class="form-group">
+              <label for="prof-degree">Niveau d'études</label>
+              <select id="prof-degree" class="form-select">
+                <option value="">— Sélectionner —</option>
+                <option value="Bac">Bac</option>
+                <option value="Bac+2">Bac+2 (BTS/DUT)</option>
+                <option value="Bac+3">Bac+3 (Licence)</option>
+                <option value="Bac+5">Bac+5 (Master/Ingénieur)</option>
+                <option value="Doctorat">Doctorat</option>
+                <option value="Autre">Autre</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="prof-field">Domaine d'études</label>
+              <input type="text" id="prof-field" class="form-input" placeholder="ex: Informatique, Gestion...">
+            </div>
+            <div class="form-group">
+              <label for="prof-exp">Années d'expérience</label>
+              <input type="number" id="prof-exp" class="form-input" min="0" max="50" value="0">
+            </div>
+            <div class="form-group">
+              <label for="prof-city">Ville préférée</label>
+              <input type="text" id="prof-city" class="form-input" placeholder="ex: Casablanca">
+            </div>
+            <div class="form-group full-width">
+              <label for="prof-bio">À propos de moi</label>
+              <textarea id="prof-bio" class="form-textarea" rows="3" placeholder="Décrivez votre parcours..."></textarea>
+            </div>
+
+            <!-- Skills Selector -->
+            <div class="form-group full-width">
+              <label>Compétences techniques</label>
+              <div class="skills-selector">
+                <div class="skills-search">
+                  <input type="text" id="skill-search" class="form-input" placeholder="🔍 Rechercher une compétence..." autocomplete="off">
+                </div>
+                <div id="skills-dropdown" class="skills-dropdown hidden"></div>
+                <div id="selected-skills" class="selected-skills"></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:24px;display:flex;justify-content:flex-end;gap:12px">
+            <button type="submit" id="save-profile-btn" class="btn btn-primary">💾 Sauvegarder le profil</button>
+          </div>
+        </form>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+# === MatchWork Ingestion & WebApp Git Ignore ===
+
+# Python Caches and Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+ENV/
+env/
+
+# Node / Frontend Caches and Build Output
+node_modules/
+dist/
+dist-ssr/
+.eslintcache
+
+# Local Configuration / Secrets
+.env
+.env.local
+.env.*.local
+*.private
+*.key
+*.pem
+
+# Data Lake / Raw Scraped Data Files (Avoid pushing large local scraped datasets)
+data_lake/*
+!data_lake/.gitkeep
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Scratch/Local Testing Scripts
+scratch/
+webapp/scratch/
+db_check.py
+db_check_jobs.py
+db_check_recs.py
+check_api.py
+check_views.py
